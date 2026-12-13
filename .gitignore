@@ -1,0 +1,39 @@
+# 运行时产物（AGENTS.md：禁止入库）
+.eva/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.gguf
+*.ggml
+*.onnx
+*.so
+*.dll
+*.dylib
+# 覆盖率 / 性能剖析（go test -coverprofile、pprof）
+*.out
+*.prof
+*.pprof
+# 系统垃圾（Windows 主力开发，兼防 macOS 协作）
+Thumbs.db
+desktop.ini
+.DS_Store
+# 编辑器 / IDE 个人配置（如需共享调试配置，改 .vscode/* 并 !.vscode/launch.json）
+.idea/
+.vscode/
+# WorkBuddy 工作区数据（IDE 配置 / 记忆 / 审查报告，本地私有，不入库）
+.workbuddy/
+# DriFox 助手本地状态（项目记忆 / 会话配置，本地私有，不入库）
+.drifox/
+# 其它 Agent 会话/工具残留的临时目录（勿入库）
+.ipynb_checkpoints/
+.reasonix/
+.pi/
+.probe/
+# 审查残留（漏进暂存区会被提交进仓）
+.rv/
+# BitFun IDE 本地状态（搜索索引/缓存，本地私有，不入库）
+.bitfun/
+/.bitfun/search/flashgrep-index/
+# OpenBitFun 工具链本地状态（检索索引/缓存，本地私有，不入库）
+.openbitfun/
+/.openbitfun/search/flashgrep-index/
