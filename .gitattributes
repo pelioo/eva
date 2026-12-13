@@ -1,0 +1,7 @@
+# 统一换行符：索引内一律 LF，避免 Windows 工作区 CRLF 造成整文件假差异
+* text=auto
+# shell 脚本对 CRLF 零容忍（shebang/续行会炸），检出也强制 LF；.py 两类换行符都能跑，无需此规则
+*.sh text eol=lf
+# cmd.exe 对 LF 敏感（goto/标签、^ 续行有坑），Windows 脚本检出强制 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
