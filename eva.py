@@ -347,6 +347,10 @@ CLI_REVIEW_PROMPT = f"""作为一个安全专家，对{OS_NAME}系统中的{SHEL
 </command>
 请给出你的审查结果，仅输出"放行"或"禁止"这两个词之一。"""
 
+# 高危 shell 语法（命令组合/重定向/命令替换/sudo/多行）：命中则不信任 LLM 的只读判定，强制人工确认
+# \r 不可省：PowerShell 中 \r 单独即可作语句分隔符
+RISKY_CMD_PATTERN = re.compile(r"[;&|<>`\r\n]|\$\(|\bsudo\b")
+
 # ====================== 工具定义 ======================
 run_cli_schema = {
         "type": "function",
@@ -438,10 +442,14 @@ def run_cli(command: str, timeout: int = 300):
     global ALLOW_ALL_CLI
     try:
         if not ALLOW_ALL_CLI:
-            msg, _ = llm_chat([{"role": "user", "content": CLI_REVIEW_PROMPT.format(command=command)}], temperature=0.0, thinking=False)
-            if '放行' not in msg['content']:
-                ans = read_input("命令批准：yes (直接回车) | no（输入n或no） | 直接 Ctrl+C 打断：")
-                if 'n' in ans.lower():
+            # 高危语法直接进人工确认，不经 LLM（防提示注入，也避免 LLM 误判组合命令）
+            need_confirm = bool(RISKY_CMD_PATTERN.search(command))
+            if not need_confirm:
+                msg, _ = llm_chat([{"role": "user", "content": CLI_REVIEW_PROMPT.format(command=command)}], temperature=0.0, thinking=False)
+                need_confirm = msg['content'].strip() != '放行'
+            if need_confirm:
+                ans = read_input("命令批准：输入 y 或 yes 执行 | 其他任意输入（含回车）或 Ctrl+C 打断均为拒绝：")
+                if ans.strip().lower() not in ("y", "yes"):
                     return "用户拒绝运行此命令"
 
         result = subprocess.run(
