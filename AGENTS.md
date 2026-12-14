@@ -28,6 +28,15 @@ Windows（powershell）全支持，移植性是核心卖点（"Paste and Go"）�
 - **单测（默认验证入口）**：`python3 -m unittest discover -s tests`。测试通过 `runpy`
   加载 `eva.py` 源码 + mock HTTP + 临时 `EVA_HOME`，**不需要真实 API key、不烧 token**。
   改动提交前必须全绿。
+- **验证环境**：开发机为 WSL2（Linux 侧用 `python3` 跑单测），可直接调 Windows 侧 exe 实证，无需真机：
+  `/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe`（5.1）、
+  `/mnt/c/Program Files/PowerShell/7/pwsh.exe`（7）；版本用 `Get-Command powershell` + `$PSVersionTable` 自检。
+  EVA 在 Windows 上的真实执行路径是 `powershell -Command <命令串>`（`SHELL`/`SHELL_FLAG` 硬编码，
+  `powershell` 由 PATH 解析），复现按这条路径测，`pwsh 7` 再跑一遍作语法前向兼容验证。传含换行/
+  控制字符的命令用 `-EncodedCommand` + base64(UTF-16LE)，但这只解决**输入**转义——管道**输出**仍按
+  系统代码页（本机 GBK），脚本首行加 `[Console]::OutputEncoding=[Text.Encoding]::UTF8` 才看得见正确
+  中文，否则易把编码问题误判成 EVA 缺陷。
+  **跨平台行为必须实跑后再写进注释/用例**，不要用 Linux 语义或 Unicode 规范推导 Windows 结论。
 - **端到端验证**：无 FakeLLM。改了运行期行为，除单测外需手动跑一次真实模型
   （至少覆盖 `-u` 单问模式与一次工具调用循环）。"读了一遍代码觉得没问题"不算验证。
 - **CLI 选项**：`-a` 免确认 / `-l` 列 session / `-c` 清当前目录 session /
