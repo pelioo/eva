@@ -70,9 +70,14 @@ SHELL_FLAG = "-Command" if IS_WINDOWS else "-c"
 
 # ========================= LLM配置区 =========================
 # LLM请求参数是按thinking模型设置的，所以请务必使用*thinking模型*，如deepseek-reasoner、Qwen3.5等
-EVA_BASE_URL = os.environ.get("EVA_BASE_URL", "https://api.deepseek.com/v1")
-EVA_MODEL_NAME = os.environ.get("EVA_MODEL_NAME", "deepseek-flash")
-EVA_API_KEY = os.environ.get("EVA_API_KEY")
+# --- 配置示例 --- # 
+# OpenAI 兼容 API 
+# API 地址 = ("EVA_BASE_URL", "https://api.deepseek.com/v1") 
+# 大语言模型 = ("EVA_MODEL_NAME", "deepseek-flash") 
+# API Key = ("EVA_API_KEY", "sk-ccr-wR4O-siRDzqaONiTPGKQ2cVdQiwZcUgH1AWqbxUq") 
+EVA_BASE_URL = os.environ.get("EVA_BASE_URL", "http://127.0.0.1:23569/v1")
+EVA_MODEL_NAME = os.environ.get("EVA_MODEL_NAME", "OpenCodeGo/deepseek-v4.1-flash")
+EVA_API_KEY = os.environ.get("EVA_API_KEY", "sk-ccr-wR4O-siRDzqaONiTPGKQ2cVdQiwZcUgH1AWqbxUqfnw")
 if not EVA_API_KEY:
     print("错误：未设置 EVA_API_KEY 环境变量")
     sys.exit(1)
